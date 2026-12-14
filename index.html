@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaxon Smith-Njigba vs. 1,964</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /*
+    Design plan
+    Subject: one receiver's chase of a single-season record, read by Seahawks fans mid-season.
+    Vernacular: the field (yard lines, goal line, end zone) and the box score.
+    Palette: College Navy #002244 (ground), Deep Navy #001A35 (plot band),
+             Action Green #69BE28 (JSN's data, nothing else), Wolf Grey #A5ACAF (Megatron, secondary ink),
+             Ice #E8EDF1 (primary ink).
+    Type: Big Shoulders Display for numerals and headings (stadium signage), Barlow for text.
+    Signature: the record as a goal line. The field strip puts 1,964 at the goal line with the end zone beyond.
+    Motion: one orchestrated moment (the race line drawing in). Everything else answers the reader.
+    Radius: 2px on marks and controls, none on sections.
+  */
+  :root {
+    --navy: #002244;
+    --band: #001A35;
+    --green: #69BE28;
+    --grey: #A5ACAF;
+    --ink: #E8EDF1;
+    --ink-2: #A5ACAF;
+    --ink-3: #7C8C9C;
+    --rule: rgba(165, 172, 175, .18);
+    --rule-2: rgba(165, 172, 175, .34);
+    --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    --text: "Barlow", "Segoe UI", sans-serif;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--navy); color: var(--ink);
+    font: 16px/1.55 var(--text); -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 28px 72px; }
+  .num { font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+  /* Masthead */
+  .mast { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--rule); }
+  .who { display: flex; align-items: center; gap: 14px; }
+  .photo {
+    position: relative; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; flex: none;
+    background: var(--band); box-shadow: inset 0 0 0 2px var(--green);
+    transition: box-shadow .25s var(--ease);
+  }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; transform: scale(1.25) translateY(6%); transition: transform .4s var(--ease); }
+  .photo:hover img { transform: scale(1.38) translateY(8%); }
+  .photo:hover { box-shadow: inset 0 0 0 3px var(--green); }
+  .photo .jersey { display: none; position: absolute; inset: 0; place-items: center; font: 800 26px/1 var(--display); color: var(--green); }
+  .photo.nophoto img { display: none; }
+  .photo.nophoto .jersey { display: grid; }
+  .name { display: flex; flex-direction: column; line-height: 1.25; }
+  .name strong { font-weight: 600; font-size: 17px; }
+  .name .role { color: var(--ink-3); font-size: 14px; }
+  .name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  /* On-pace status */
+  .status {
+    display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px;
+    border-radius: 2px; font: 600 13px/1 var(--text); cursor: help; white-space: nowrap;
+    border: 1px solid currentColor; transition: background .2s, transform .2s var(--ease);
+  }
+  .status svg { width: 13px; height: 13px; flex: none; }
+  .status[data-state="on"], .status[data-state="done"] { color: var(--green); background: rgba(105,190,40,.1); }
+  .status[data-state="close"] { color: var(--ink); background: rgba(232,237,241,.08); }
+  .status[data-state="off"], .status[data-state="short"] { color: var(--grey); background: rgba(165,172,175,.08); }
+  .status[data-state="loading"] { color: var(--ink-3); border-style: dashed; }
+  .status:hover { background: rgba(255,255,255,.12); }
+  .status.flip { animation: flip .5s var(--ease); }
+  @keyframes flip { 0% { transform: rotateX(90deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .sync {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2);
+    background: none; border: 1px solid var(--rule); border-radius: 2px; padding: 6px 12px; cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .sync:hover { border-color: var(--rule-2); color: var(--ink); background: rgba(255,255,255,.03); }
+  .sync:active { background: rgba(255,255,255,.07); }
+  .sync i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .sync.offline i { background: var(--grey); }
+  .sync.busy i { animation: blink .7s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+
+  /* Hero */
+  .hero { padding: 48px 0 8px; }
+  .hero h1 {
+    font: 800 clamp(48px, 8.4vw, 104px)/.9 var(--display); letter-spacing: -.005em;
+    margin: 0; max-width: 15ch; text-wrap: balance;
+  }
+  .hero p { color: var(--ink-2); font-size: 18px; max-width: 54ch; margin: 18px 0 0; }
+  .hero p b { color: var(--ink); font-weight: 600; }
+
+  /* Race chart */
+  .race-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 40px 0 10px; }
+  h2 { font: 600 26px/1.1 var(--display); margin: 0; letter-spacing: .01em; }
+  .note { color: var(--ink-3); font-size: 14px; margin: 4px 0 0; max-width: 60ch; }
+  .toggles { display: flex; gap: 4px; flex-wrap: wrap; }
+  .toggle {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2);
+    background: none; border: 1px solid transparent; border-radius: 2px; padding: 5px 10px; cursor: pointer;
+    transition: color .2s, border-color .2s, opacity .2s;
+  }
+  .toggle:hover { color: var(--ink); border-color: var(--rule); }
+  .toggle:active { border-color: var(--rule-2); }
+  .toggle[aria-pressed="false"] { opacity: .4; }
+  .toggle[aria-pressed="false"] svg { filter: grayscale(1); }
+  .band { background: var(--band); margin: 0 -28px; padding: 20px 28px 8px; }
+
+  .chart { position: relative; width: 100%; user-select: none; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .axis text { fill: var(--ink-3); font: 500 12px var(--text); font-variant-numeric: tabular-nums; }
+  .grid line { stroke: var(--rule); }
+  .zero { stroke: var(--rule-2); }
+  .series { transition: opacity .3s var(--ease); }
+  .series.off { opacity: 0; pointer-events: none; }
+  .chart.focus-jsn .series.cj, .chart.focus-cj .series.jsn, .chart.focus-cj .series.proj { opacity: .2; }
+  .goal { stroke: var(--ink); stroke-width: 1.5; }
+  .goal-label { fill: var(--ink); font: 600 13px var(--text); }
+  .end-num { fill: var(--ink); font: 800 17px var(--display); }
+  .end-sub { fill: var(--ink-3); font: 500 12px var(--text); }
+  .cross { stroke: var(--ink-2); stroke-width: 1; opacity: 0; transition: opacity .12s; pointer-events: none; }
+  .hdot { opacity: 0; transition: opacity .12s; pointer-events: none; }
+  .chart.hovering .cross, .chart.hovering .hdot { opacity: 1; }
+  .mark { transition: opacity .2s; }
+  .chart.hovering .mark { opacity: .3; }
+  .chart.hovering .mark.on { opacity: 1; }
+
+  /* Box score */
+  .box { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 0; }
+  .box div { padding: 14px 16px 12px 0; }
+  .box div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
+  .box dt { font-size: 13px; color: var(--ink-3); }
+  .box dd { margin: 2px 0 0; font: 800 34px/1 var(--display); }
+  .box dd.jsn { color: var(--green); }
+  @media (max-width: 760px) {
+    .box { grid-template-columns: repeat(3, 1fr); }
+    .box div:nth-child(4) { border-left: 0; padding-left: 0; }
+    .box div:nth-child(n+4) { border-top: 1px solid var(--rule); }
+  }
+
+  /* Sections */
+  section { margin-top: 64px; }
+  .split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; }
+  @media (max-width: 880px) { .split { grid-template-columns: 1fr; gap: 64px; } .split section + section { margin-top: 0; } }
+  .split section { margin-top: 64px; }
+  .sec-head { margin-bottom: 18px; }
+
+  /* What-if */
+  .whatif { margin-top: 22px; }
+  .whatif label { display: block; color: var(--ink-2); font-size: 15px; margin-bottom: 12px; }
+  .whatif output { font: 800 22px var(--display); color: var(--ink); }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--rule-2); border-radius: 2px; cursor: pointer; margin: 8px 0; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); border: 0; transition: transform .15s var(--ease), box-shadow .2s; }
+  input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(232,237,241,.12); }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); box-shadow: 0 0 0 9px rgba(105,190,40,.25); }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); border: 0; }
+  .verdict { margin: 12px 0 0; color: var(--ink-2); min-height: 52px; }
+  .verdict b { color: var(--ink); font-weight: 600; }
+  .verdict b.yes { color: var(--green); }
+  .fm { transition: transform .45s var(--ease); }
+
+  /* Tooltip */
+  .tip {
+    position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none; min-width: 168px;
+    background: var(--ink); color: var(--navy); border-radius: 2px; padding: 10px 12px; font-size: 14px;
+    opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .18s var(--ease);
+    box-shadow: 0 10px 28px rgba(0, 10, 25, .45);
+  }
+  .tip.show { opacity: 1; transform: none; }
+  .tip h4 { margin: 0 0 6px; font: 600 15px var(--text); }
+  .tip .r { display: flex; justify-content: space-between; gap: 18px; color: #42566B; }
+  .tip .r b { color: var(--navy); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tip .r i { display: inline-block; width: 12px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: middle; }
+  .tip .sep { border-top: 1px solid rgba(0,34,68,.15); margin-top: 6px; padding-top: 6px; }
+  .tip .up { color: #2F6E0B !important; }
+
+  /* Log */
+  details summary { cursor: pointer; font: 600 26px/1.1 var(--display); list-style: none; display: inline-flex; align-items: center; gap: 10px; transition: color .2s; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(-45deg); transition: transform .25s var(--ease); margin-left: 4px; }
+  details[open] summary::after { transform: rotate(45deg) translate(-2px, -2px); }
+  details summary:hover { color: var(--green); }
+  .tbl { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 15px; }
+  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+  th { font-weight: 500; font-size: 13px; color: var(--ink-3); }
+  tbody tr { transition: background .15s; }
+  tbody tr:hover { background: rgba(105,190,40,.08); }
+
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 560px) { .wrap { padding: 20px 18px 56px; } .band { margin: 0 -18px; padding: 16px 18px 6px; } .name .role { font-size: 13px; } .photo { width: 48px; height: 48px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="who">
+      <div class="photo">
+        <img src="https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/4430878.png&w=240&h=175" alt="Jaxon Smith-Njigba" width="56" height="56"
+             onerror="this.parentNode.classList.add('nophoto')">
+        <span class="jersey" aria-hidden="true">11</span>
+      </div>
+      <div class="name">
+        <div class="name-row">
+          <strong>Jaxon Smith-Njigba</strong>
+          <span class="status" id="status" data-state="loading" tabindex="0" role="status" aria-live="polite"><span id="statusText">Checking pace</span></span>
+        </div>
+        <span class="role">No. 11, wide receiver, Seattle Seahawks</span>
+      </div>
+    </div>
+    <button class="sync busy" id="sync" title="Fetch the latest stats from ESPN" aria-live="polite"><i></i><span id="syncText">Updating</span></button>
+  </header>
+
+  <div class="hero">
+    <h1 id="headline">Chasing 1,964</h1>
+    <p id="lede">Loading the latest game log from ESPN.</p>
+  </div>
+
+  <div class="race-head">
+    <div>
+      <h2>Season yards vs. Calvin Johnson's record year</h2>
+      <p class="note">Total receiving yards after each game. The dashed line shows where he ends up if he keeps his current average for the rest of the season.</p>
+    </div>
+    <div class="toggles" role="group" aria-label="Show or hide lines">
+      <button class="toggle" data-series="jsn" aria-pressed="true"><svg width="18" height="4"><line x1="1" y1="2" x2="17" y2="2" stroke="#69BE28" stroke-width="3" stroke-linecap="round"/></svg>Smith-Njigba</button>
+      <button class="toggle" data-series="proj" aria-pressed="true"><svg width="18" height="4"><line x1="1" y1="2" x2="17" y2="2" stroke="#69BE28" stroke-width="2.5" stroke-dasharray="5 3"/></svg>Projected</button>
+      <button class="toggle" data-series="cj" aria-pressed="true"><svg width="18" height="4"><line x1="1" y1="2" x2="17" y2="2" stroke="#A5ACAF" stroke-width="3" stroke-dasharray="1 4" stroke-linecap="round"/></svg>Calvin Johnson, 2012</button>
+    </div>
+  </div>
+  <div class="band"><div class="chart" id="race"></div></div>
+  <dl class="box" id="box"></dl>
+
+  <div class="split">
+    <section>
+      <div class="sec-head">
+        <h2>Yards in each game</h2>
+        <p class="note">Solid bars are games played. Striped bars are the yards he needs in each remaining game to break the record.</p>
+      </div>
+      <div class="chart" id="games"></div>
+    </section>
+    <section>
+      <div class="sec-head">
+        <h2>Distance to the record</h2>
+        <p class="note">The season drawn as a football field, with the 1,964-yard record as the goal line. Move the slider to try different finishes.</p>
+      </div>
+      <div class="chart" id="field"></div>
+      <div class="whatif">
+        <label for="whatif">If he averages <output id="whatifOut" class="num">0</output> yards a game for the last <span id="remG">0</span> games:</label>
+        <input type="range" id="whatif" min="0" max="220" step="1" value="119">
+        <p class="verdict" id="verdict"></p>
+      </div>
+    </section>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <h2>Receiving yards by season</h2>
+      <p class="note">His four NFL seasons. The striped part of 2026 is the rest of his projected total.</p>
+    </div>
+    <div class="chart" id="career"></div>
+  </section>
+
+  <section>
+    <details>
+      <summary>Full game log</summary>
+      <div class="tbl"><table id="log"></table></div>
+    </details>
+  </section>
+
+  <footer>
+    <span>Stats come from ESPN and update every five minutes. Calvin Johnson's 2012 numbers come from official box scores.</span>
+    <span id="stamp"></span>
+  </footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  const RECORD = 1964, ATHLETE = 4430878, SEASON = 2026;
+  const URL_LOG = `https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/${ATHLETE}/gamelog?season=${SEASON}`;
+  const URL_STATS = `https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/${ATHLETE}/stats`;
+  const URL_SCHED = `https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/schedule?season=${SEASON}`;
+  const GREEN = "#69BE28", GREY = "#A5ACAF";
+
+  // Calvin Johnson, 2012: 16 games, 1,964 yards.
+  const CJ = [["STL",111],["@SF",94],["@TEN",164],["MIN",54],["@PHI",135],["@CHI",34],["SEA",46],["@JAX",129],
+    ["@MIN",207],["GB",143],["HOU",140],["IND",171],["@GB",118],["@ARI",121],["ATL",225],["CHI",72]]
+    .map(([opp, yds], i) => ({ g: i + 1, opp, yds }));
+  { let c = 0; CJ.forEach(d => d.cum = (c += d.yds)); }
+
+  // Fallback if ESPN can't be reached: through Week 14 (Dec 13, 2026).
+  const SNAPSHOT = {
+    games: [[1,"vs","NE","W 13-10",8,11,122,1,45],[2,"@","ARI","W 31-7",9,11,155,3,82],[3,"@","WSH","L 33-31",10,14,128,2,26],
+      [4,"vs","LAC","W 30-23",5,6,76,0,28],[5,"vs","SF","L 32-29",5,8,102,1,38],[6,"@","DEN","L 17-14 OT",12,16,134,0,32],
+      [7,"vs","KC","W 20-3",9,12,150,1,33],[8,"vs","CHI","L 34-17",6,11,118,1,43],[9,"vs","ARI","W 17-3",7,10,51,0,18],
+      [10,"@","LV","W 21-13",8,10,171,1,71],[12,"@","SF","L 20-17",7,8,138,1,56],[13,"vs","DAL","W 36-10",2,3,32,0,24],
+      [14,"vs","NYG","W 38-10",7,9,171,3,89]]
+      .map(([week, atVs, opp, result, rec, tgt, yds, td, lng]) => ({ week, atVs, opp, result, rec, tgt, yds, td, lng })),
+    remaining: [["@","PHI"],["vs","LAR"],["@","CAR"],["@","LAR"]],
+    career: [{ year: 2023, yds: 628 }, { year: 2024, yds: 1130 }, { year: 2025, yds: 1793 }]
+  };
+
+  const $ = s => document.querySelector(s);
+  const fmt = n => Math.round(n).toLocaleString("en-US");
+  const signed = n => (n >= 0 ? "+" : "−") + fmt(Math.abs(n));
+  const vsAt = d => (d.atVs === "@" ? "at " : "vs. ") + d.opp;
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, a = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); parent && parent.appendChild(n); return n; };
+  const txt = (parent, a, s) => { const t = el("text", a, parent); t.textContent = s; return t; };
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tip = $("#tip");
+  const hidden = new Set();
+  let state = null, drawn = false;
+
+  // ---------- Data ----------
+  const getJSON = async u => { const r = await fetch(u, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const n = v => +String(v ?? 0).replace(/,/g, "") || 0;
+
+  function parseLog(d) {
+    const i = k => d.names.indexOf(k);
+    const reg = (d.seasonTypes || []).find(s => /Regular/i.test(s.displayName));
+    if (!reg) return [];
+    const out = [];
+    for (const c of reg.categories || []) for (const e of c.events || []) {
+      const ev = d.events[e.eventId]; if (!ev) continue;
+      out.push({ week: ev.week, atVs: ev.atVs, opp: ev.opponent.abbreviation, result: `${ev.gameResult} ${ev.score}`,
+        rec: n(e.stats[i("receptions")]), tgt: n(e.stats[i("receivingTargets")]), yds: n(e.stats[i("receivingYards")]),
+        td: n(e.stats[i("receivingTouchdowns")]), lng: n(e.stats[i("longReception")]) });
+    }
+    return out.sort((a, b) => a.week - b.week);
+  }
+  function parseRemaining(s) {
+    return (s.events || []).filter(ev => !ev.competitions[0].status.type.completed).map(ev => {
+      const c = ev.competitions[0].competitors;
+      const sea = c.find(t => t.team.abbreviation === "SEA"), opp = c.find(t => t.team.abbreviation !== "SEA");
+      return [sea?.homeAway === "home" ? "vs" : "@", opp?.team.abbreviation || "TBD"];
+    });
+  }
+  function parseCareer(s) {
+    const cat = (s.categories || []).find(c => c.name === "receiving"); if (!cat) return null;
+    const iy = cat.names.indexOf("receivingYards");
+    return cat.statistics.map(r => ({ year: r.season.year, yds: n(r.stats[iy]) })).filter(r => r.year < SEASON);
+  }
+
+  async function load() {
+    const b = $("#sync"); b.classList.add("busy"); b.classList.remove("offline"); $("#syncText").textContent = "Updating";
+    try {
+      const [log, sched, stats] = await Promise.all([getJSON(URL_LOG), getJSON(URL_SCHED).catch(() => null), getJSON(URL_STATS).catch(() => null)]);
+      const games = parseLog(log); if (!games.length) throw new Error("empty");
+      state = { games, remaining: sched ? parseRemaining(sched) : SNAPSHOT.remaining, career: (stats && parseCareer(stats)) || SNAPSHOT.career, at: new Date() };
+      $("#syncText").textContent = "Updated " + state.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    } catch {
+      if (!state) state = { ...SNAPSHOT, at: null };
+      b.classList.add("offline");
+      $("#syncText").textContent = state.at ? "ESPN unavailable. Showing last update" : "ESPN unavailable. Showing stats through Week 14";
+    }
+    b.classList.remove("busy");
+    render();
+  }
+
+  function derive() {
+    let c = 0;
+    const pts = state.games.map((d, i) => ({ ...d, g: i + 1, cum: (c += d.yds) }));
+    const played = pts.length, total = c, avg = played ? total / played : 0, rem = state.remaining.length;
+    const need = Math.max(0, RECORD + 1 - total);
+    return { pts, played, total, avg, rem, need, needPer: rem ? need / rem : 0, projected: total + avg * rem,
+      cjSame: CJ[Math.min(played, 16) - 1]?.cum ?? 0, td: state.games.reduce((s, d) => s + d.td, 0), rec: state.games.reduce((s, d) => s + d.rec, 0) };
+  }
+
+  // ---------- Tooltip ----------
+  function showTip(box, html, x, y) {
+    tip.innerHTML = html;
+    const r = box.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = document.documentElement.clientWidth;
+    let left = r.left + scrollX + x + 14, top = r.top + scrollY + y - h - 14;
+    if (left + w > scrollX + vw - 10) left = r.left + scrollX + x - w - 14;
+    if (top < scrollY + 8) top = r.top + scrollY + y + 18;
+    tip.style.left = left + "px"; tip.style.top = top + "px"; tip.classList.add("show");
+  }
+  const hideTip = () => tip.classList.remove("show");
+  const row = (k, v, cls = "") => `<div class="r ${cls}"><span>${k}</span><b>${v}</b></div>`;
+
+  // ---------- Render ----------
+  function render() {
+    const D = derive();
+    renderHero(D); renderRace(D); renderBox(D); renderGames(D); renderField(D); renderCareer(D); renderLog(D);
+    $("#stamp").textContent = state.at ? "Last updated " + state.at.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "Showing saved stats";
+  }
+
+  // On-pace verdict. Compares the yards he needs per remaining game with his season average:
+  // needing at most 90% of his average is on pace, more than 110% is not, anything between is close.
+  const ICONS = {
+    on: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    close: '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M7 1.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor"/></svg>',
+    off: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+  function paceStatus(D) {
+    if (D.need === 0) return { state: "done", icon: "on", text: "Broke the record", why: `He passed 1,964 with ${fmt(D.total)} yards.` };
+    if (!D.rem) return { state: "short", icon: "off", text: "Fell short", why: `He finished ${fmt(D.need - 1)} yards shy of 1,964.` };
+    const ratio = D.needPer / D.avg;
+    const why = `He needs ${Math.ceil(D.needPer)} yards a game over the last ${D.rem} and is averaging ${Math.round(D.avg)}.`;
+    if (ratio <= 0.9) return { state: "on", icon: "on", text: "Is on pace", why };
+    if (ratio <= 1.1) return { state: "close", icon: "close", text: "It's gonna be close", why };
+    return { state: "off", icon: "off", text: "Is not on pace", why };
+  }
+  function renderStatus(D) {
+    const s = paceStatus(D), node = $("#status");
+    const changed = node.dataset.state !== s.state;
+    node.dataset.state = s.state;
+    node.innerHTML = ICONS[s.icon] + `<span>${s.text}</span>`;
+    node.setAttribute("aria-label", `${s.text}. ${s.why}`);
+    node.dataset.why = s.why;
+    if (changed && !reduced) { node.classList.remove("flip"); void node.offsetWidth; node.classList.add("flip"); }
+  }
+  {
+    const node = $("#status");
+    const show = () => node.dataset.why && showTip(node, `<h4>${node.textContent}</h4><div class="r" style="display:block;max-width:240px">${node.dataset.why}</div>`, 0, 12);
+    node.addEventListener("mouseenter", show); node.addEventListener("focus", show);
+    node.addEventListener("mouseleave", hideTip); node.addEventListener("blur", hideTip);
+  }
+
+  function renderHero(D) {
+    renderStatus(D);
+    $("#headline").textContent = D.need === 0 ? "He broke the record." : `${fmt(D.need)} yards from the record.`;
+    const ahead = D.total - D.cjSame;
+    const vsCJ = ahead === 0 ? "exactly what Calvin Johnson had"
+      : `${fmt(Math.abs(ahead))} ${Math.abs(ahead) === 1 ? "yard" : "yards"} ${ahead > 0 ? "more than" : "fewer than"} Calvin Johnson had`;
+    $("#lede").innerHTML = D.need === 0
+      ? `Smith-Njigba has <b>${fmt(D.total)}</b> receiving yards this season, passing the NFL record of 1,964 that Calvin Johnson set in 2012.`
+      : `Smith-Njigba has <b>${fmt(D.total)}</b> receiving yards through ${D.played} games. That's ${vsCJ} at the same point in 2012, the year Johnson set the NFL record of 1,964. ` +
+        (D.rem ? `To break it, he needs <b>${Math.ceil(D.needPer)} yards a game</b> in Seattle's last ${D.rem} games. So far he's averaging ${Math.round(D.avg)}.` : `The regular season is over.`);
+  }
+
+  function renderBox(D) {
+    const cells = [
+      ["Yards this season", fmt(D.total), true], ["Yards per game", Math.round(D.avg)], ["Projected total", fmt(D.projected), D.projected > RECORD],
+      ["Needed per game", D.need ? Math.ceil(D.needPer) : "0"], ["Catches", D.rec], ["Touchdowns", D.td]
+    ];
+    $("#box").innerHTML = cells.map(([k, v, g]) => `<div><dt>${k}</dt><dd class="num ${g ? "jsn" : ""}">${v}</dd></div>`).join("");
+  }
+
+  // Main chart
+  function renderRace(D) {
+    const box = $("#race"); box.innerHTML = "";
+    const W = box.clientWidth, narrow = W < 560, H = Math.round(Math.max(300, Math.min(460, W * .46)));
+    const m = { t: 22, r: narrow ? 66 : 96, b: 30, l: 44 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const maxX = Math.max(17, D.played + D.rem), maxY = Math.max(2200, Math.ceil(D.projected / 250) * 250);
+    const x = g => m.l + g / maxX * iw, y = v => m.t + ih - v / maxY * ih;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Running receiving yards, Smith-Njigba 2026 against Calvin Johnson 2012" }, box);
+    const clip = el("rect", { x: 0, y: 0, width: drawn || reduced ? W : 0, height: H }, el("clipPath", { id: "rv" }, el("defs", {}, svg)));
+
+    const grid = el("g", { class: "grid axis" }, svg);
+    for (let v = 500; v <= maxY; v += 500) { el("line", { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v) }, grid); txt(grid, { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, fmt(v)); }
+    el("line", { class: "zero", x1: m.l, x2: m.l + iw, y1: y(0), y2: y(0) }, svg);
+    const ax = el("g", { class: "axis" }, svg);
+    for (let g = 1; g <= maxX; g++) if (!narrow || g % 2 || g === maxX) txt(ax, { x: x(g), y: H - 8, "text-anchor": "middle" }, g);
+    if (!narrow) txt(ax, { x: m.l - 8, y: H - 8, "text-anchor": "end" }, "Game");
+
+    // The record as a goal line
+    el("line", { class: "goal", x1: m.l, x2: m.l + iw, y1: y(RECORD), y2: y(RECORD) }, svg);
+    txt(svg, { class: "goal-label", x: m.l + 4, y: y(RECORD) - 8 }, "NFL record: 1,964");
+
+    const path = a => a.map((p, i) => (i ? "L" : "M") + x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)).join("");
+    const plot = el("g", { "clip-path": "url(#rv)" }, svg);
+    const last = D.pts.at(-1) || { g: 0, cum: 0 };
+    const proj = [[last.g, last.cum]]; for (let i = 1; i <= D.rem; i++) proj.push([last.g + i, last.cum + D.avg * i]);
+
+    const gC = el("g", { class: "series cj" + (hidden.has("cj") ? " off" : "") }, plot);
+    el("path", { d: path([[0, 0], ...CJ.map(d => [d.g, d.cum])]), fill: "none", stroke: GREY, "stroke-width": 3, "stroke-dasharray": "1 5", "stroke-linecap": "round" }, gC);
+    const gP = el("g", { class: "series proj" + (hidden.has("proj") ? " off" : "") }, plot);
+    el("path", { d: path(proj), fill: "none", stroke: GREEN, "stroke-width": 2.5, "stroke-dasharray": "7 5" }, gP);
+    const gJ = el("g", { class: "series jsn" + (hidden.has("jsn") ? " off" : "") }, plot);
+    el("path", { d: path([[0, 0], ...D.pts.map(d => [d.g, d.cum])]), fill: "none", stroke: GREEN, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }, gJ);
+    D.pts.forEach(d => el("circle", { cx: x(d.g), cy: y(d.cum), r: 3, fill: GREEN }, gJ));
+
+    // Direct labels
+    const lab = (cls, lx, ly, ax0, ay0, num, sub, color) => {
+      const g = el("g", { class: "series " + cls + (hidden.has(cls) ? " off" : "") }, svg);
+      if (Math.abs(ly - ay0) > 3 || lx - ax0 > 16) el("path", { d: `M${ax0 + 5},${ay0}L${lx - 8},${ly}`, stroke: color, "stroke-width": 1, opacity: .6, fill: "none" }, g);
+      txt(g, { class: "end-num num", x: lx, y: ly + 1 }, num);
+      if (!narrow) txt(g, { class: "end-sub", x: lx, y: ly + 16 }, sub);
+    };
+    lab("jsn", x(last.g) + 12, y(last.cum) + 18, x(last.g), y(last.cum), fmt(last.cum), "So far", GREEN);
+    const gut = [{ cls: "cj", ay: y(CJ.at(-1).cum), ax: x(16), num: fmt(RECORD), sub: "Johnson", color: GREY }];
+    if (D.rem) gut.push({ cls: "proj", ay: y(proj.at(-1)[1]), ax: x(proj.at(-1)[0]), num: fmt(proj.at(-1)[1]), sub: "Projected", color: GREEN });
+    gut.sort((a, b) => a.ay - b.ay).forEach((l, i, a) => { l.ly = i && l.ay - a[i - 1].ly < (narrow ? 22 : 38) ? a[i - 1].ly + (narrow ? 22 : 38) : l.ay; });
+    gut.forEach(l => lab(l.cls, m.l + iw + 16, l.ly, l.ax, l.ay, l.num, l.sub, l.color));
+
+    // Hover
+    const cross = el("line", { class: "cross", y1: m.t, y2: m.t + ih }, svg);
+    const dJ = el("circle", { class: "hdot", r: 6, fill: GREEN, stroke: "#001A35", "stroke-width": 3 }, svg);
+    const dP = el("circle", { class: "hdot", r: 5, fill: "#001A35", stroke: GREEN, "stroke-width": 2.5 }, svg);
+    const dC = el("circle", { class: "hdot", r: 5, fill: GREY, stroke: "#001A35", "stroke-width": 3 }, svg);
+    const hit = el("rect", { x: m.l, y: 0, width: iw, height: H, fill: "transparent", style: "cursor:crosshair" }, svg);
+    const move = e => {
+      const r = svg.getBoundingClientRect(), cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      const g = Math.max(1, Math.min(maxX, Math.round((cx - m.l) / iw * maxX)));
+      const j = D.pts[g - 1], c = CJ[g - 1], p = !j && g > last.g ? proj[g - last.g] : null;
+      if (!j && !c && !p) { leave(); return; }
+      box.classList.add("hovering");
+      cross.setAttribute("x1", x(g)); cross.setAttribute("x2", x(g));
+      const put = (dot, v, ok) => { dot.style.display = ok ? "" : "none"; if (ok) { dot.setAttribute("cx", x(g)); dot.setAttribute("cy", y(v)); } };
+      put(dJ, j?.cum, j && !hidden.has("jsn")); put(dP, p?.[1], p && !hidden.has("proj")); put(dC, c?.cum, c && !hidden.has("cj"));
+      let h = `<h4>Game ${g}${j ? ", " + vsAt(j) : p ? ", " + vsAt({ atVs: state.remaining[g - last.g - 1][0], opp: state.remaining[g - last.g - 1][1] }) : ""}</h4>`;
+      if (j && !hidden.has("jsn")) h += row(`<span><i style="border-color:${GREEN}"></i>Smith-Njigba</span>`, `${fmt(j.cum)} (+${j.yds})`);
+      if (p && !hidden.has("proj")) h += row(`<span><i style="border-color:${GREEN};border-top-style:dashed"></i>Projected</span>`, fmt(p[1]));
+      if (c && !hidden.has("cj")) h += row(`<span><i style="border-color:#6F7A80;border-top-style:dotted"></i>Johnson</span>`, `${fmt(c.cum)} (+${c.yds})`);
+      const mine = j ? j.cum : p?.[1];
+      if (mine != null) h += c ? (Math.round(mine) === c.cum ? row("Tied with Johnson", "", "sep") : row(mine > c.cum ? "Ahead of Johnson by" : "Behind Johnson by", fmt(Math.abs(mine - c.cum)), "sep" + (mine > c.cum ? " up" : "")))
+                               : row(mine > RECORD ? "Above the record by" : "Below the record by", fmt(Math.abs(mine - RECORD)), "sep" + (mine > RECORD ? " up" : ""));
+      showTip(box, h, x(g), y(Math.max(mine || 0, c?.cum || 0)));
+    };
+    const leave = () => { box.classList.remove("hovering"); hideTip(); };
+    hit.addEventListener("mousemove", move); hit.addEventListener("mouseleave", leave);
+    hit.addEventListener("touchstart", move, { passive: true }); hit.addEventListener("touchmove", move, { passive: true }); hit.addEventListener("touchend", leave);
+
+    // The page's one orchestrated moment: the race draws in once.
+    if (!drawn && !reduced) {
+      const t0 = performance.now() + 200, dur = 1700;
+      const step = t => { const p = Math.max(0, Math.min(1, (t - t0) / dur)); clip.setAttribute("width", W * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+    drawn = true;
+  }
+
+  document.querySelectorAll(".toggle").forEach(b => {
+    const k = b.dataset.series;
+    b.addEventListener("click", () => {
+      const on = b.getAttribute("aria-pressed") === "true";
+      b.setAttribute("aria-pressed", String(!on)); on ? hidden.add(k) : hidden.delete(k);
+      document.querySelectorAll("#race .series." + k).forEach(s => s.classList.toggle("off", on));
+    });
+    b.addEventListener("mouseenter", () => $("#race").classList.add(k === "cj" ? "focus-cj" : "focus-jsn"));
+    b.addEventListener("mouseleave", () => $("#race").classList.remove("focus-cj", "focus-jsn"));
+  });
+
+  const hatch = (svg, id) => {
+    const p = el("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, el("defs", {}, svg));
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: GREEN, "stroke-width": 1.6, opacity: .7 }, p);
+  };
+  const topRound = (x, y, w, h) => { const r = Math.min(2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; };
+  const rightRound = (x, y, w, h) => { const r = Math.min(2, w); return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`; };
+
+  // Game-by-game bars
+  function renderGames(D) {
+    const box = $("#games"); box.innerHTML = "";
+    const items = [...D.pts.map(d => ({ ...d, kind: "played" })),
+      ...state.remaining.map(([atVs, opp]) => ({ atVs, opp, yds: D.need ? D.needPer : 0, kind: "need" }))];
+    const W = box.clientWidth, H = 270, m = { t: 14, r: 4, b: 28, l: 34 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, band = iw / items.length, bw = Math.max(5, Math.min(26, band - 3));
+    const maxY = Math.max(200, Math.ceil(Math.max(...items.map(d => d.yds)) / 50) * 50);
+    const x = i => m.l + band * i + band / 2, y = v => m.t + ih - v / maxY * ih;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Receiving yards in each game" }, box);
+    hatch(svg, "hg");
+    const grid = el("g", { class: "grid axis" }, svg);
+    for (let v = 50; v <= maxY; v += 50) { el("line", { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v) }, grid); txt(grid, { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, v); }
+    const marks = items.map((d, i) => {
+      const h = Math.max(2, y(0) - y(d.yds));
+      return el("path", { class: "mark", d: topRound(x(i) - bw / 2, y(0) - h, bw, h),
+        fill: d.kind === "need" ? "url(#hg)" : GREEN, stroke: d.kind === "need" ? GREEN : "none", "stroke-opacity": .6 }, svg);
+    });
+    el("line", { class: "zero", x1: m.l, x2: m.l + iw, y1: y(0), y2: y(0) }, svg);
+    const ax = el("g", { class: "axis" }, svg);
+    items.forEach((d, i) => { if (W >= 520 || i % 2 === 0) txt(ax, { x: x(i), y: H - 8, "text-anchor": "middle", style: "font-size:11px" }, d.opp); });
+    const hits = el("g", {}, svg);
+    items.forEach((d, i) => {
+      const r = el("rect", { x: m.l + band * i, y: 0, width: band, height: H, fill: "transparent", style: "cursor:pointer", tabindex: 0, role: "img",
+        "aria-label": d.kind === "played" ? `Week ${d.week} ${vsAt(d)}: ${d.yds} yards` : `${vsAt(d)}: needs ${Math.ceil(d.yds)} yards` }, hits);
+      const on = () => {
+        box.classList.add("hovering"); marks.forEach((mk, k) => mk.classList.toggle("on", k === i));
+        showTip(box, d.kind === "played"
+          ? `<h4>Week ${d.week}, ${vsAt(d)}</h4>${row("Yards", d.yds)}${row("Catches", `${d.rec} of ${d.tgt}`)}${row("Touchdowns", d.td)}${row("Longest", d.lng)}${row("Result", d.result, "sep")}`
+          : `<h4>${vsAt(d)}, upcoming</h4>${row("Needed for the record", Math.ceil(d.yds))}${row("His average so far", Math.round(D.avg), "sep")}`, x(i), y(d.yds));
+      };
+      const off = () => { box.classList.remove("hovering"); hideTip(); };
+      r.addEventListener("mouseenter", on); r.addEventListener("focus", on); r.addEventListener("touchstart", on, { passive: true });
+      r.addEventListener("mouseleave", off); r.addEventListener("blur", off);
+    });
+  }
+
+  // The field: 0 to the record is the field of play; past it is the end zone.
+  let fieldMarker = null;
+  function renderField(D) {
+    const box = $("#field"); box.innerHTML = "";
+    const W = box.clientWidth, H = 150, m = { l: 2, r: 2, t: 40, b: 30 };
+    const ez = 420, maxV = RECORD + ez, iw = W - m.l - m.r;
+    const x = v => m.l + Math.min(v, maxV) / maxV * iw, fy = m.t, fh = H - m.t - m.b;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": `${fmt(D.total)} of ${fmt(RECORD)} yards gained` }, box);
+    hatch(svg, "hf");
+    el("rect", { x: m.l, y: fy, width: iw, height: fh, fill: "#001A35" }, svg);
+    el("rect", { x: x(RECORD), y: fy, width: x(maxV) - x(RECORD), height: fh, fill: "rgba(165,172,175,.12)" }, svg);
+    const ax = el("g", { class: "axis" }, svg);
+    txt(ax, { x: x(maxV), y: H - 10, "text-anchor": "end" }, "End zone");
+    for (let v = 100; v < RECORD; v += 100) el("line", { x1: x(v), x2: x(v), y1: fy, y2: fy + fh, stroke: v % 500 ? "rgba(165,172,175,.12)" : "rgba(165,172,175,.3)" }, svg);
+    for (let v = 0; v < RECORD - 250; v += 500) txt(ax, { x: x(v), y: H - 10, "text-anchor": v ? "middle" : "start" }, fmt(v));
+    el("line", { x1: x(RECORD), x2: x(RECORD), y1: fy - 6, y2: fy + fh + 6, stroke: "#E8EDF1", "stroke-width": 2.5 }, svg);
+    txt(ax, { x: x(RECORD), y: H - 10, "text-anchor": "middle", style: "fill:var(--ink);font-weight:600" }, "1,964");
+
+    el("rect", { x: x(0), y: fy + fh * .3, width: x(D.total) - x(0), height: fh * .4, fill: GREEN, rx: 2 }, svg);
+    // Marker for the what-if finish, moved with a transform so it glides.
+    const fm = el("g", { class: "fm" }, svg);
+    el("rect", { x: 0, y: fy + fh * .3, width: 0, height: fh * .4, fill: "url(#hf)", stroke: GREEN, "stroke-opacity": .6, id: "fmBar" }, svg);
+    el("line", { x1: 0, x2: 0, y1: fy - 4, y2: fy + fh + 4, stroke: GREEN, "stroke-width": 2 }, fm);
+    const fmText = txt(fm, { x: 0, y: fy - 12, "text-anchor": "middle", style: "font:800 18px var(--display);fill:var(--ink)" }, "");
+    // Current total sits inside the end of the green bar, so it never collides with the scenario marker above
+    txt(svg, { x: Math.max(40, x(D.total) - 8), y: fy + fh / 2 + 6, "text-anchor": "end", style: "font:800 17px var(--display);fill:#002244" }, fmt(D.total));
+    fieldMarker = { fm, fmText, x, D, bar: svg.querySelector("#fmBar"), W, maxV };
+
+    const hit = el("rect", { x: 0, y: 0, width: W, height: H, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", e => {
+      const r = svg.getBoundingClientRect(), px = e.clientX - r.left;
+      const v = Math.max(0, (px - m.l) / iw * maxV);
+      const fin = fieldMarker.fin;
+      let h;
+      if (v <= D.total) h = `<h4>Yards so far</h4>${row("Total", fmt(D.total))}${row("Share of the record", Math.round(D.total / RECORD * 100) + "%")}`;
+      else if (v <= RECORD) h = `<h4>Yards still needed</h4>${row("Total", fmt(D.need))}${row("Per remaining game", Math.ceil(D.needPer))}`;
+      else h = `<h4>Past the record</h4>${row("Slider finish", fmt(fin), fin > RECORD ? "up" : "")}${row("Projected total", fmt(D.projected), D.projected > RECORD ? "up" : "")}`;
+      showTip(box, h, px, fy);
+    });
+    hit.addEventListener("mouseleave", hideTip);
+
+    const sl = $("#whatif");
+    $("#remG").textContent = D.rem;
+    if (!sl.dataset.touched) sl.value = Math.round(D.avg);
+    sl.oninput = () => { sl.dataset.touched = 1; whatIf(); };
+    whatIf();
+  }
+  function whatIf() {
+    const { D, x, fm, fmText, bar } = fieldMarker;
+    const v = +$("#whatif").value, fin = D.total + v * D.rem;
+    fieldMarker.fin = fin;
+    $("#whatifOut").textContent = v;
+    fm.style.transform = `translateX(${x(fin)}px)`;
+    fmText.textContent = fmt(fin);
+    bar.setAttribute("x", x(D.total)); bar.setAttribute("width", Math.max(0, x(fin) - x(D.total)));
+    const diff = fin - RECORD;
+    $("#verdict").innerHTML = !D.rem ? "The regular season is over."
+      : diff > 0 ? `He finishes with <b>${fmt(fin)}</b> yards and <b class="yes">breaks the record by ${fmt(diff)}</b>.`
+      : diff === 0 ? `He finishes with <b>1,964</b> yards, tying the record.`
+      : `He finishes with <b>${fmt(fin)}</b> yards, <b>${fmt(-diff)} short</b> of the record.`;
+  }
+
+  // Career
+  function renderCareer(D) {
+    const box = $("#career"); box.innerHTML = "";
+    const rows = [...state.career, { year: SEASON, yds: D.total, proj: D.projected, now: true }];
+    const W = box.clientWidth, H = 56 * rows.length + 34, m = { t: 8, r: narrowR(W), b: 26, l: 46 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, band = ih / rows.length, bh = Math.min(24, band - 14);
+    const maxX = Math.max(2250, Math.ceil(D.projected / 250) * 250);
+    const x = v => m.l + v / maxX * iw, yc = i => m.t + band * i + band / 2;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Receiving yards by season" }, box);
+    hatch(svg, "hc");
+    const grid = el("g", { class: "grid axis" }, svg);
+    for (let v = 500; v <= maxX; v += 500) { el("line", { x1: x(v), x2: x(v), y1: m.t, y2: m.t + ih }, grid); txt(grid, { x: x(v), y: H - 6, "text-anchor": "middle" }, fmt(v)); }
+    el("line", { class: "goal", x1: x(RECORD), x2: x(RECORD), y1: m.t, y2: m.t + ih }, svg);
+    txt(svg, { class: "axis", x: x(RECORD), y: H - 6, "text-anchor": "middle", style: "fill:var(--ink);font:600 12px var(--text)" }, "1,964");
+    const marks = rows.map((d, i) => {
+      const g = el("g", { class: "mark" }, svg);
+      txt(svg, { x: m.l - 10, y: yc(i) + 5, "text-anchor": "end", style: `font:${d.now ? 800 : 600} 17px var(--display);fill:${d.now ? "var(--ink)" : "var(--ink-2)"}` }, d.year);
+      if (d.now && d.proj > d.yds) el("path", { d: rightRound(x(d.yds), yc(i) - bh / 2, x(d.proj) - x(d.yds), bh), fill: "url(#hc)", stroke: GREEN, "stroke-opacity": .5 }, g);
+      el("path", { d: rightRound(x(0), yc(i) - bh / 2, Math.max(2, x(d.yds) - x(0)), bh), fill: d.now ? GREEN : GREY, "fill-opacity": d.now ? 1 : .55 }, g);
+      txt(svg, { x: x(d.now ? Math.max(d.yds, d.proj) : d.yds) + 8, y: yc(i) + 5, class: "num", style: "font:800 17px var(--display);fill:var(--ink)" },
+        d.now ? `${fmt(d.yds)} so far, ${fmt(d.proj)} projected` : fmt(d.yds));
+      return g;
+    });
+    el("line", { class: "zero", x1: x(0), x2: x(0), y1: m.t, y2: m.t + ih }, svg);
+    rows.forEach((d, i) => {
+      const r = el("rect", { x: 0, y: m.t + band * i, width: W, height: band, fill: "transparent", style: "cursor:pointer" }, svg);
+      r.addEventListener("mouseenter", () => {
+        box.classList.add("hovering"); marks.forEach((mk, k) => mk.classList.toggle("on", k === i));
+        const prev = rows[i - 1], val = d.now ? d.proj : d.yds;
+        showTip(box, `<h4>${d.year}${d.now ? ", in progress" : ""}</h4>${row("Yards", fmt(d.yds))}` +
+          (d.now ? row("Projected total", fmt(d.proj), d.proj > RECORD ? "up" : "") : "") +
+          (prev ? row(`Change from ${prev.year}`, signed(val - prev.yds), "sep" + (val > prev.yds ? " up" : "")) : ""), x(val), yc(i) - bh / 2);
+      });
+      r.addEventListener("mouseleave", () => { box.classList.remove("hovering"); hideTip(); });
+    });
+  }
+  const narrowR = W => W < 560 ? 92 : 150;
+
+  function renderLog(D) {
+    const t = $("#log");
+    t.innerHTML = "<thead><tr><th>Week</th><th>Game</th><th>Catches</th><th>Times targeted</th><th>Yards</th><th>TD</th><th>Long</th><th>Season total</th><th>Johnson, after same game</th></tr></thead>";
+    const tb = document.createElement("tbody");
+    D.pts.forEach(d => {
+      const tr = document.createElement("tr");
+      [d.week, `${vsAt(d)}, ${d.result}`, d.rec, d.tgt, d.yds, d.td, d.lng, fmt(d.cum), CJ[d.g - 1] ? fmt(CJ[d.g - 1].cum) : ""]
+        .forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+  }
+
+  let rt, lw = innerWidth;
+  addEventListener("resize", () => { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(rt); rt = setTimeout(() => state && render(), 150); });
+  $("#sync").addEventListener("click", load);
+  load();
+  setInterval(load, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
