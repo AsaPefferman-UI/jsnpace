@@ -132,6 +132,8 @@
   .toggle:active { border-color: var(--rule-2); }
   .toggle[aria-pressed="false"] { opacity: .4; }
   .toggle[aria-pressed="false"] svg { filter: grayscale(1); }
+  .chart-foot { margin: 10px 0 6px; font-size: 13px; color: var(--ink-3); max-width: 70ch; }
+  .view-switch:not(.ready) .vs-thumb { transition: none; }
   .band-bar { display: flex; justify-content: flex-end; margin-bottom: 4px; }
   .view-switch { position: relative; display: inline-flex; padding: 2px; border: 1px solid var(--rule-2); border-radius: 2px; }
   .vs-btn {
@@ -273,11 +275,12 @@
     <div class="band-bar">
       <div class="view-switch" role="group" aria-label="Chart range">
         <span class="vs-thumb" aria-hidden="true"></span>
-        <button class="vs-btn" data-zoom="0" aria-pressed="true">Full season</button>
-        <button class="vs-btn" data-zoom="1" aria-pressed="false">Final stretch</button>
+        <button class="vs-btn" data-zoom="0" aria-pressed="false">Full season</button>
+        <button class="vs-btn" data-zoom="1" aria-pressed="true">Final stretch</button>
       </div>
     </div>
     <div class="chart" id="race"></div>
+    <p class="chart-foot">Johnson set the record in 2012, when the regular season was 16 games. Smith-Njigba's 2026 season has 17, so he gets one more game to get there.</p>
   </div>
   <dl class="box" id="box"></dl>
 
@@ -585,7 +588,7 @@
   let prevTotal = null;
 
   // Main chart. zoomT runs from 0 (full season) to 1 (final stretch); values between are mid-animation.
-  let zoom = false, zoomT = 0, zoomAnim = 0, lastD = null;
+  let zoom = true, zoomT = 1, zoomAnim = 0, lastD = null; // opens on the final stretch
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   const niceStep = range => [25, 50, 100, 250, 500].find(s => range / s <= 7) || 500;
@@ -718,6 +721,7 @@
       if (p && !hidden.has("proj")) h += row(`<span><i style="border-color:${GREEN};border-top-style:dashed"></i>Projected</span>`, fmt(p[1]));
       if (zoom && need && g > last.g) h += row(`<span><i style="border-color:#8A9AAA"></i>Needed</span>`, fmt(needAt(g)));
       if (c && !hidden.has("cj")) h += row(`<span><i style="border-color:#6F7A80;border-top-style:dotted"></i>Johnson</span>`, `${fmt(c.cum)} (+${c.yds})`);
+      else if (g > CJ.length && !hidden.has("cj")) h += row(`<span><i style="border-color:#6F7A80;border-top-style:dotted"></i>Johnson</span>`, "Season over (16 games)");
       const mine = j ? j.cum : p?.[1];
       if (mine != null) h += c ? (Math.round(mine) === c.cum ? row("Tied with Johnson", "", "sep") : row(mine > c.cum ? "Ahead of Johnson by" : "Behind Johnson by", fmt(Math.abs(mine - c.cum)), "sep" + (mine > c.cum ? " up" : "")))
                                : row(mine > RECORD ? "Above the record by" : "Below the record by", fmt(Math.abs(mine - RECORD)), "sep" + (mine > RECORD ? " up" : ""));
@@ -739,6 +743,7 @@
   // Full season / final stretch switch. The chart re-scales smoothly between the two.
   const NOTE_FULL = $("#raceNote").textContent;
   const NOTE_ZOOM = "From his last completed game to the end of the season. The thin white line is the pace that breaks the record; the dashed green line is where his current average takes him.";
+  $("#raceNote").textContent = zoom ? NOTE_ZOOM : NOTE_FULL;
   function moveThumb() {
     const on = document.querySelector('.vs-btn[aria-pressed="true"]'), th = $(".vs-thumb");
     th.style.width = on.offsetWidth + "px"; th.style.transform = `translateX(${on.offsetLeft - 2}px)`;
@@ -760,7 +765,7 @@
     zoomAnim = requestAnimationFrame(tick);
   }
   document.querySelectorAll(".vs-btn").forEach(b => b.addEventListener("click", () => setZoom(b.dataset.zoom === "1")));
-  requestAnimationFrame(moveThumb);
+  requestAnimationFrame(() => { moveThumb(); requestAnimationFrame(() => $(".view-switch").classList.add("ready")); }); // no slide on first paint
   document.fonts?.ready.then(moveThumb);   // re-measure once the web font has replaced the fallback
   addEventListener("resize", moveThumb);
 
